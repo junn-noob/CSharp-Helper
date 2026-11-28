@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <DataSources>
+    <DataSource Name="dsQLBanHang">
+      <ConnectionProperties>
+        <DataProvider>System.Data.DataSet</DataProvider>
+        <ConnectString>/* Local Connection */</ConnectString>
+      </ConnectionProperties>
+      <rd:DataSourceID>22222222-2222-2222-2222-222222222222</rd:DataSourceID>
+    </DataSource>
+  </DataSources>
+  <DataSets>
+    <DataSet Name="dsDoanhThu">
+      <Query>
+        <DataSourceName>dsQLBanHang</DataSourceName>
+        <CommandText>/* Local Query */</CommandText>
+      </Query>
+      <Fields>
+        <Field Name="MaHang"><DataField>MaHang</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="TenHang"><DataField>TenHang</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="TenLoai"><DataField>TenLoai</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="DonGia"><DataField>DonGia</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="SoLuongBan"><DataField>SoLuongBan</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="NgayBan"><DataField>NgayBan</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
+        <Field Name="TongThanhToan"><DataField>TongThanhToan</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+  <ReportParameters>
+    <ReportParameter Name="pDieuKienLoc">
+      <DataType>String</DataType>
+      <Nullable>true</Nullable>
+      <DefaultValue><Values><Value>Loại hàng: Tất cả; Trạng thái: Tất cả</Value></Values></DefaultValue>
+      <AllowBlank>true</AllowBlank>
+      <Prompt>pDieuKienLoc</Prompt>
+    </ReportParameter>
+  </ReportParameters>
+  <Body>
+    <ReportItems>
+      <Textbox Name="txtDonVi">
+        <CanGrow>true</CanGrow><KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>CÔNG TY TNHH THƯƠNG MẠI AN PHÁT</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>11pt</FontSize><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Left</TextAlign></Style></Paragraph></Paragraphs>
+        <Top>0cm</Top><Left>0cm</Left><Height>0.65cm</Height><Width>9.5cm</Width>
+      </Textbox>
+      <Textbox Name="txtNgayLap">
+        <CanGrow>true</CanGrow><KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Ngày lập: " &amp; Format(Now(), "dd/MM/yyyy")</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>10pt</FontSize><FontStyle>Italic</FontStyle></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs>
+        <Top>0cm</Top><Left>9.5cm</Left><Height>0.65cm</Height><Width>9.1cm</Width>
+      </Textbox>
+      <Textbox Name="txtTieuDe">
+        <CanGrow>true</CanGrow><KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>BÁO CÁO DOANH THU BÁN HÀNG</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>15pt</FontSize><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
+        <Top>0.85cm</Top><Left>0cm</Left><Height>0.85cm</Height><Width>18.6cm</Width>
+      </Textbox>
+      <Textbox Name="txtDieuKien">
+        <CanGrow>true</CanGrow><KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Điều kiện lọc: " &amp; Parameters!pDieuKienLoc.Value</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>10pt</FontSize><FontStyle>Italic</FontStyle></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
+        <Top>1.75cm</Top><Left>0cm</Left><Height>0.6cm</Height><Width>18.6cm</Width>
+      </Textbox>
+      <Tablix Name="tblDoanhThu">
+        <TablixBody>
+          <TablixColumns>
+            <TablixColumn><Width>1.3cm</Width></TablixColumn>
+            <TablixColumn><Width>2.4cm</Width></TablixColumn>
+            <TablixColumn><Width>5.5cm</Width></TablixColumn>
+            <TablixColumn><Width>3.0cm</Width></TablixColumn>
+            <TablixColumn><Width>2.8cm</Width></TablixColumn>
+            <TablixColumn><Width>3.6cm</Width></TablixColumn>
+          </TablixColumns>
+          <TablixRows>
+            <TablixRow>
+              <Height>0.75cm</Height>
+              <TablixCells>
+                <TablixCell><CellContents><Textbox Name="thSTT"><Paragraphs><Paragraph><TextRuns><TextRun><Value>STT</Value><Style><FontFamily>Times New Roman</FontFamily><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="thMa"><Paragraphs><Paragraph><TextRuns><TextRun><Value>Mã hàng</Value><Style><FontFamily>Times New Roman</FontFamily><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="thTen"><Paragraphs><Paragraph><TextRuns><TextRun><Value>Tên mặt hàng</Value><Style><FontFamily>Times New Roman</FontFamily><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="thNgay"><Paragraphs><Paragraph><TextRuns><TextRun><Value>Ngày bán</Value><Style><FontFamily>Times New Roman</FontFamily><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="thSL"><Paragraphs><Paragraph><TextRuns><TextRun><Value>Số lượng</Value><Style><FontFamily>Times New Roman</FontFamily><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="thTong"><Paragraphs><Paragraph><TextRuns><TextRun><Value>Tổng thanh toán</Value><Style><FontFamily>Times New Roman</FontFamily><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border></Style></Textbox></CellContents></TablixCell>
+              </TablixCells>
+            </TablixRow>
+            <TablixRow>
+              <Height>0.7cm</Height>
+              <TablixCells>
+                <TablixCell><CellContents><Textbox Name="grpHeader"><Paragraphs><Paragraph><TextRuns><TextRun><Value>="Loại hàng: " &amp; Fields!TenLoai.Value &amp; "  (" &amp; CountRows() &amp; " bản ghi)"</Value><Style><FontFamily>Times New Roman</FontFamily><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border><BackgroundColor>#E8EEF5</BackgroundColor></Style></Textbox><ColSpan>6</ColSpan></CellContents></TablixCell>
+                <TablixCell /><TablixCell /><TablixCell /><TablixCell /><TablixCell />
+              </TablixCells>
+            </TablixRow>
+            <TablixRow>
+              <Height>0.68cm</Height>
+              <TablixCells>
+                <TablixCell><CellContents><Textbox Name="tdSTT"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=RowNumber(Nothing)</Value><Style><FontFamily>Times New Roman</FontFamily></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="tdMa"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!MaHang.Value</Value><Style><FontFamily>Times New Roman</FontFamily></Style></TextRun></TextRuns></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="tdTen"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!TenHang.Value</Value><Style><FontFamily>Times New Roman</FontFamily></Style></TextRun></TextRuns></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="tdNgay"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!NgayBan.Value</Value><Style><FontFamily>Times New Roman</FontFamily><Format>dd/MM/yyyy</Format></Style></TextRun></TextRuns></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="tdSL"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!SoLuongBan.Value</Value><Style><FontFamily>Times New Roman</FontFamily><Format>#,##0</Format></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="tdTong"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!TongThanhToan.Value</Value><Style><FontFamily>Times New Roman</FontFamily><Format>#,##0</Format></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border></Style></Textbox></CellContents></TablixCell>
+              </TablixCells>
+            </TablixRow>
+            <TablixRow>
+              <Height>0.75cm</Height>
+              <TablixCells>
+                <TablixCell><CellContents><Textbox Name="tf1"><Paragraphs><Paragraph><TextRuns><TextRun><Value /><Style><FontFamily>Times New Roman</FontFamily><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border><BackgroundColor>#FFF2CC</BackgroundColor></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="tf2"><Paragraphs><Paragraph><TextRuns><TextRun><Value>TỔNG CỘNG</Value><Style><FontFamily>Times New Roman</FontFamily><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border><BackgroundColor>#FFF2CC</BackgroundColor></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="tf3"><Paragraphs><Paragraph><TextRuns><TextRun><Value /><Style><FontFamily>Times New Roman</FontFamily><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border><BackgroundColor>#FFF2CC</BackgroundColor></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="tf4"><Paragraphs><Paragraph><TextRuns><TextRun><Value /><Style><FontFamily>Times New Roman</FontFamily><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border><BackgroundColor>#FFF2CC</BackgroundColor></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="tf5"><Paragraphs><Paragraph><TextRuns><TextRun><Value /><Style><FontFamily>Times New Roman</FontFamily><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border><BackgroundColor>#FFF2CC</BackgroundColor></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="tf6"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!TongThanhToan.Value)</Value><Style><FontFamily>Times New Roman</FontFamily><FontWeight>Bold</FontWeight><Format>#,##0</Format></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border><BackgroundColor>#FFF2CC</BackgroundColor></Style></Textbox></CellContents></TablixCell>
+              </TablixCells>
+            </TablixRow>
+          </TablixRows>
+        </TablixBody>
+        <TablixColumnHierarchy><TablixMembers><TablixMember /><TablixMember /><TablixMember /><TablixMember /><TablixMember /><TablixMember /></TablixMembers></TablixColumnHierarchy>
+        <TablixRowHierarchy>
+          <TablixMembers>
+            <TablixMember><KeepWithGroup>After</KeepWithGroup></TablixMember>
+            <TablixMember>
+              <Group Name="grpTenLoai"><GroupExpressions><GroupExpression>=Fields!TenLoai.Value</GroupExpression></GroupExpressions></Group>
+              <SortExpressions><SortExpression><Value>=Fields!TenLoai.Value</Value></SortExpression></SortExpressions>
+              <TablixMembers>
+                <TablixMember><KeepWithGroup>After</KeepWithGroup></TablixMember>
+                <TablixMember><Group Name="Details" /></TablixMember>
+              </TablixMembers>
+            </TablixMember>
+            <TablixMember><KeepWithGroup>Before</KeepWithGroup></TablixMember>
+          </TablixMembers>
+        </TablixRowHierarchy>
+        <DataSetName>dsDoanhThu</DataSetName>
+        <Top>2.65cm</Top><Left>0cm</Left><Height>2.88cm</Height><Width>18.6cm</Width>
+      </Tablix>
+      <Textbox Name="txtNguoiLap">
+        <CanGrow>true</CanGrow><KeepTogether>true</KeepTogether>
+        <Paragraphs>
+          <Paragraph><TextRuns><TextRun><Value>Người lập biểu</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>11pt</FontSize><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph>
+          <Paragraph><TextRuns><TextRun><Value>(Ký, ghi rõ họ tên)</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>9.5pt</FontSize><FontStyle>Italic</FontStyle></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph>
+        </Paragraphs>
+        <Top>5.9cm</Top><Left>12.5cm</Left><Height>1.2cm</Height><Width>5.8cm</Width>
+      </Textbox>
+    </ReportItems>
+    <Height>7.5cm</Height>
+  </Body>
+  <Width>18.6cm</Width>
+  <Page>
+    <PageFooter>
+      <Height>0.8cm</Height>
+      <PrintOnFirstPage>true</PrintOnFirstPage><PrintOnLastPage>true</PrintOnLastPage>
+      <ReportItems>
+        <Textbox Name="txtSoTrang">
+          <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Trang " &amp; Globals!PageNumber &amp; "/" &amp; Globals!TotalPages</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>10pt</FontSize></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
+          <Top>0.1cm</Top><Left>0cm</Left><Height>0.6cm</Height><Width>18.6cm</Width>
+        </Textbox>
+      </ReportItems>
+    </PageFooter>
+    <PageHeight>29.7cm</PageHeight><PageWidth>21cm</PageWidth>
+    <LeftMargin>1.2cm</LeftMargin><RightMargin>1.2cm</RightMargin><TopMargin>1.2cm</TopMargin><BottomMargin>1.2cm</BottomMargin>
+  </Page>
+  <rd:ReportUnitType>Cm</rd:ReportUnitType>
+  <rd:ReportID>22222222-3333-4444-5555-666666666666</rd:ReportID>
+</Report>
