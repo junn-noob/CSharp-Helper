@@ -59,9 +59,10 @@ namespace Helpers
             string nhanNhom, string cotNhom, string[] tieuDeCot, string[] tenCot,
             IWin32Window chu = null, bool tongCot4 = false)
         {
+            if (KiemTra.BaoLoi(nguon == null || nguon.Rows.Count == 0, "Không có dữ liệu để xuất báo cáo")) return;
             string[] cot = LayDanhSachCot(nguon, tieuDeCot, tenCot);
             var cotTong = new List<string>();
-            if (tongCot4 && cot.Length >= 2) cotTong.Add(cot[cot.Length - 2]);
+            if (tongCot4 && cot.Length >= 2 && LaCotSo(nguon, cot[cot.Length - 2])) cotTong.Add(cot[cot.Length - 2]);
             if (cot.Length >= 1 && LaCotSo(nguon, cot[cot.Length - 1])) cotTong.Add(cot[cot.Length - 1]);
             MoMau(tenDonVi, tieuDe, dieuKienLoc, nguon, nhanNhom, cotNhom, tieuDeCot, cot, chu, cotTong.ToArray());
         }
@@ -73,6 +74,7 @@ namespace Helpers
         {
             if (KiemTra.BaoLoi(nguon == null || nguon.Rows.Count == 0, "Không có dữ liệu để xuất báo cáo")) return;
             string[] cot = LayDanhSachCot(nguon, tieuDeCot, tenCot);
+            if (KiemTra.BaoLoi(cot.Length == 0, "Không có cột dữ liệu để hiển thị báo cáo")) return;
             DataTable ds = TaoBangDong(nguon, cotNhom, cot);
             string xml = TaoRdlcDong(tenDonVi, tieuDe, dieuKienLoc, nguon, nhanNhom, cotNhom, tieuDeCot, cot, cotTong);
             using (var f = new frmBaoCao(xml, "dsMauChung", ds))
@@ -85,12 +87,18 @@ namespace Helpers
         private static string[] LayDanhSachCot(DataTable nguon, string[] tieuDeCot, string[] tenCot)
         {
             if (tenCot != null && tenCot.Length > 0) return tenCot;
-            int n = Math.Min(tieuDeCot.Length, nguon.Columns.Count);
+            int n = tieuDeCot != null && tieuDeCot.Length > 0
+                ? Math.Min(tieuDeCot.Length, nguon.Columns.Count)
+                : nguon.Columns.Count;
             return Enumerable.Range(0, n).Select(i => nguon.Columns[i].ColumnName).ToArray();
         }
 
         private static DataTable TaoBangDong(DataTable nguon, string cotNhom, string[] tenCot)
         {
+            foreach (string c in tenCot)
+                if (!nguon.Columns.Contains(c))
+                    throw new ArgumentException($"Không tìm thấy cột '{c}' trong dữ liệu báo cáo.");
+
             var ds = new DataTable();
             ds.Columns.Add("Nhom", typeof(string));
             for (int i = 0; i < tenCot.Length; i++)
@@ -129,6 +137,7 @@ namespace Helpers
 
         private static bool LaCotSo(DataTable dt, string col)
         {
+            if (dt == null || string.IsNullOrEmpty(col) || !dt.Columns.Contains(col)) return false;
             Type t = dt.Columns[col].DataType;
             return t == typeof(decimal) || t == typeof(double) || t == typeof(float) || t == typeof(int) || t == typeof(long);
         }
@@ -136,6 +145,7 @@ namespace Helpers
         public static string TaoRdlcDong(string tenDonVi, string tieuDe, string dieuKienLoc, DataTable nguon,
             string nhanNhom, string cotNhom, string[] tieuDeCot, string[] tenCot, string[] cotTong)
         {
+            tieuDeCot = tieuDeCot ?? new string[0];
             bool ngang = tenCot.Length >= 6;
             double pageW = ngang ? 29.7 : 21.0, pageH = ngang ? 21.0 : 29.7;
             double marginX = ngang ? 1.0 : 1.2, marginY = 1.2;
@@ -147,7 +157,7 @@ namespace Helpers
             bool coDongTong = tenCot.Any(c => tongSet.Contains(c) && LaCotSo(nguon, c));
             bool coNhom = !string.IsNullOrEmpty(cotNhom) && nguon.Columns.Contains(cotNhom);
 
-            string Esc(string s) => SecurityElement.Escape(s ?? "");
+            string Lit(string s) => SecurityElement.Escape("=\"" + (s ?? "").Replace("\"", "\"\"") + "\"");
             string Cm(double v) => v.ToString("0.##", CultureInfo.InvariantCulture) + "cm";
 
             var sb = new StringBuilder();
@@ -164,10 +174,11 @@ namespace Helpers
             sb.AppendLine("  </Fields></DataSet></DataSets>");
             sb.AppendLine("  <Body><ReportItems>");
             double leftW = Math.Round(usable * 0.62, 2);
-            sb.AppendLine($"    <Textbox Name=\"txtDonVi\"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>{Esc(tenDonVi)}</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>12pt</FontSize><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Left</TextAlign></Style></Paragraph></Paragraphs><Top>0cm</Top><Left>0cm</Left><Height>0.65cm</Height><Width>{Cm(leftW)}</Width></Textbox>");
+            sb.AppendLine($"    <Textbox Name=\"txtDonVi\"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>{Lit(tenDonVi)}</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>12pt</FontSize><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Left</TextAlign></Style></Paragraph></Paragraphs><Top>0cm</Top><Left>0cm</Left><Height>0.65cm</Height><Width>{Cm(leftW)}</Width></Textbox>");
             sb.AppendLine($"    <Textbox Name=\"txtNgayLap\"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=\"Ngày lập: \" &amp; Format(Now(), \"dd/MM/yyyy\")</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>10.5pt</FontSize><FontStyle>Italic</FontStyle></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs><Top>0cm</Top><Left>{Cm(leftW)}</Left><Height>0.65cm</Height><Width>{Cm(usable - leftW)}</Width></Textbox>");
-            sb.AppendLine($"    <Textbox Name=\"txtTieuDe\"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>{Esc(tieuDe)}</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>16pt</FontSize><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs><Top>0.85cm</Top><Left>0cm</Left><Height>0.85cm</Height><Width>{Cm(usable)}</Width></Textbox>");
-            sb.AppendLine($"    <Textbox Name=\"txtDieuKien\"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>Điều kiện lọc: {Esc(string.IsNullOrEmpty(dieuKienLoc) ? "Tất cả" : dieuKienLoc)}</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>10.5pt</FontSize><FontStyle>Italic</FontStyle></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs><Top>1.75cm</Top><Left>0cm</Left><Height>0.6cm</Height><Width>{Cm(usable)}</Width></Textbox>");
+            sb.AppendLine($"    <Textbox Name=\"txtTieuDe\"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>{Lit(tieuDe)}</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>16pt</FontSize><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs><Top>0.85cm</Top><Left>0cm</Left><Height>0.85cm</Height><Width>{Cm(usable)}</Width></Textbox>");
+            string dkText = "Điều kiện lọc: " + (string.IsNullOrEmpty(dieuKienLoc) ? "Tất cả" : dieuKienLoc);
+            sb.AppendLine($"    <Textbox Name=\"txtDieuKien\"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>{Lit(dkText)}</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>10.5pt</FontSize><FontStyle>Italic</FontStyle></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs><Top>1.75cm</Top><Left>0cm</Left><Height>0.6cm</Height><Width>{Cm(usable)}</Width></Textbox>");
 
             string fontPt = tenCot.Length >= 9 ? "9.5pt" : (tenCot.Length >= 7 ? "10pt" : "11pt");
             sb.AppendLine("    <Tablix Name=\"tblMauChung\"><TablixBody><TablixColumns>");
@@ -175,24 +186,22 @@ namespace Helpers
             foreach (double w in widths) sb.AppendLine($"      <TablixColumn><Width>{Cm(w)}</Width></TablixColumn>");
             sb.AppendLine("    </TablixColumns><TablixRows>");
 
-            // Header row
             sb.AppendLine("      <TablixRow><Height>0.75cm</Height><TablixCells>");
             sb.AppendLine(Cell("h0", "STT", fontPt, "Center", bold: true, bg: "#DBE5F1"));
             for (int i = 0; i < tenCot.Length; i++)
-                sb.AppendLine(Cell("h" + (i + 1), Esc(i < tieuDeCot.Length ? tieuDeCot[i] : tenCot[i]), fontPt, "Center", bold: true, bg: "#DBE5F1"));
+                sb.AppendLine(Cell("h" + (i + 1), Lit(i < tieuDeCot.Length ? tieuDeCot[i] : tenCot[i]), fontPt, "Center", bold: true, bg: "#DBE5F1"));
             sb.AppendLine("      </TablixCells></TablixRow>");
 
-            // Group header row
             if (coNhom)
             {
                 sb.AppendLine("      <TablixRow><Height>0.7cm</Height><TablixCells>");
-                string exprNhom = $"=\"{Esc(nhanNhom)}: \" &amp; Fields!Nhom.Value &amp; \"  (\" &amp; CountRows() &amp; \" bản ghi)\"";
+                string nh = SecurityElement.Escape((nhanNhom ?? "").Replace("\"", "\"\""));
+                string exprNhom = $"=\"{nh}: \" &amp; Fields!Nhom.Value &amp; \"  (\" &amp; CountRows() &amp; \" bản ghi)\"";
                 sb.AppendLine($"        <TablixCell><CellContents><Textbox Name=\"txtNhom\"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>{exprNhom}</Value><Style><FontFamily>Times New Roman</FontFamily><FontSize>{fontPt}</FontSize><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns><Style><TextAlign>Left</TextAlign></Style></Paragraph></Paragraphs><Style><Border><Style>Solid</Style></Border><BackgroundColor>#F2F2F2</BackgroundColor><PaddingLeft>4pt</PaddingLeft><VerticalAlign>Middle</VerticalAlign></Style></Textbox><ColSpan>{tenCot.Length + 1}</ColSpan></CellContents></TablixCell>");
                 for (int i = 0; i < tenCot.Length; i++) sb.Append("<TablixCell />");
                 sb.AppendLine("</TablixCells></TablixRow>");
             }
 
-            // Detail row
             sb.AppendLine("      <TablixRow><Height>0.7cm</Height><TablixCells>");
             sb.AppendLine(Cell("d0", "=RowNumber(Nothing)", fontPt, "Center"));
             for (int i = 0; i < tenCot.Length; i++)
@@ -204,7 +213,6 @@ namespace Helpers
             }
             sb.AppendLine("      </TablixCells></TablixRow>");
 
-            // Total row (if any column requested)
             if (coDongTong)
             {
                 sb.AppendLine("      <TablixRow><Height>0.75cm</Height><TablixCells>");
@@ -267,7 +275,7 @@ namespace Helpers
             var w = new double[tenCot.Length];
             for (int i = 0; i < tenCot.Length; i++)
             {
-                string td = i < tieuDe.Length ? tieuDe[i] : tenCot[i];
+                string td = (tieuDe != null && i < tieuDe.Length && tieuDe[i] != null) ? tieuDe[i] : tenCot[i];
                 Type t = ChuanHoaKieu(nguon.Columns[tenCot[i]].DataType);
                 if (t == typeof(DateTime)) w[i] = 2.1;
                 else if (t == typeof(decimal) || t == typeof(double)) w[i] = td.Length <= 8 ? 1.8 : 2.5;
@@ -293,30 +301,72 @@ namespace Helpers
             return Path.Combine(goc, tepRdlc);
         }
 
+        private static string LayThongBaoGoc(Exception ex)
+        {
+            while (ex?.InnerException != null) ex = ex.InnerException;
+            return ex?.Message ?? "Không xác định";
+        }
+
         private void frmBaoCao_Load(object sender, EventArgs e)
         {
-            reportViewer1.LocalReport.DataSources.Clear();
-            if (_rdlcXml != null)
+            try
             {
-                using (var sr = new StringReader(_rdlcXml))
-                    reportViewer1.LocalReport.LoadReportDefinition(sr);
+                reportViewer1.LocalReport.DataSources.Clear();
+                if (_rdlcXml != null)
+                {
+                    using (var sr = new StringReader(_rdlcXml))
+                        reportViewer1.LocalReport.LoadReportDefinition(sr);
+                }
+                else
+                {
+                    string duongDan = TimTepRdlc(_tepRdlc);
+                    if (!File.Exists(duongDan))
+                    {
+                        MessageBox.Show($"Không tìm thấy tệp '{_tepRdlc}'. Hãy chỉnh Build Action = Content và Copy to Output Directory = Copy if newer.",
+                            "Lỗi báo cáo", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+                    reportViewer1.LocalReport.ReportPath = duongDan;
+                }
+                reportViewer1.LocalReport.DataSources.Add(new ReportDataSource(_tenDataSet, _duLieu));
+                if (_thamSo.Length > 0) reportViewer1.LocalReport.SetParameters(_thamSo);
+                reportViewer1.RefreshReport();
             }
-            else
+            catch (Exception ex)
             {
-                reportViewer1.LocalReport.ReportPath = TimTepRdlc(_tepRdlc);
+                MessageBox.Show("Lỗi mở báo cáo: " + LayThongBaoGoc(ex), "Lỗi báo cáo", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-            reportViewer1.LocalReport.DataSources.Add(new ReportDataSource(_tenDataSet, _duLieu));
-            if (_thamSo.Length > 0) reportViewer1.LocalReport.SetParameters(_thamSo);
-            reportViewer1.RefreshReport();
+        }
+
+        private void btnXuatPDF_Click(object sender, EventArgs e) => XuatTep("PDF", "PDF (*.pdf)|*.pdf", "BaoCao.pdf");
+        private void btnXuatExcel_Click(object sender, EventArgs e) => XuatTep("EXCELOPENXML", "Excel (*.xlsx)|*.xlsx", "BaoCao.xlsx");
+        private void btnXuatWord_Click(object sender, EventArgs e) => XuatTep("WORDOPENXML", "Word (*.docx)|*.docx", "BaoCao.docx");
+
+        private void reportViewer1_ReportExport(object sender, ReportExportEventArgs e)
+        {
+            if (!string.Equals(e.Extension?.Name, "PDF", StringComparison.OrdinalIgnoreCase)) return;
+            e.Cancel = true;
+            BeginInvoke(new Action(() => XuatTep("PDF", "PDF (*.pdf)|*.pdf", "BaoCao.pdf")));
         }
 
         public void XuatTep(string dinhDang, string boLoc, string tenGoiY)
         {
-            using (var sfd = new SaveFileDialog { Filter = boLoc, FileName = tenGoiY })
+            try
             {
-                if (sfd.ShowDialog(this) != DialogResult.OK) return;
-                File.WriteAllBytes(sfd.FileName, reportViewer1.LocalReport.Render(dinhDang));
-                MessageBox.Show("Xuất báo cáo thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                using (var sfd = new SaveFileDialog { Filter = boLoc, FileName = tenGoiY })
+                {
+                    if (sfd.ShowDialog(this) != DialogResult.OK) return;
+                    // Tắt nhúng subset font giúp tránh lỗi MDA PInvokeStackImbalance (FontPackage::CreateFontPackage) khi debug F5 bản 32-bit trên VS
+                    string deviceInfo = string.Equals(dinhDang, "PDF", StringComparison.OrdinalIgnoreCase)
+                        ? "<DeviceInfo><EmbedFonts>None</EmbedFonts></DeviceInfo>"
+                        : null;
+                    File.WriteAllBytes(sfd.FileName, reportViewer1.LocalReport.Render(dinhDang, deviceInfo));
+                    MessageBox.Show("Xuất báo cáo thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi xuất tệp báo cáo: " + LayThongBaoGoc(ex), "Lỗi xuất báo cáo", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }
