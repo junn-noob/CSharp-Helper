@@ -250,19 +250,49 @@ namespace TenProject
 
 ---
 
-## BƯỚC 5: Chuyển đổi nhanh sang Đề khác & Checklist 10 điểm trước khi nộp
+## BƯỚC 5: Theo sát đề cấu trúc 5 Câu (60 phút) & Chuyển đổi đề lạ
 
-### 1. Gặp đề mới? Chỉ thay 4 chỗ theo bảng này
-| Bài toán | Khóa chính + Regex | Công thức viết ngay trong `DuLieu.SqlGoc` | Lưu ý riêng (`HopLe` / `MoMau`) |
+### 1. Mẫu chuẩn theo đề thi 5 Câu (Câu 1 CSDL · Câu 2 Form 1 · Câu 3 Phương thức C# · Câu 4 Form 2 · Câu 5 Báo cáo)
+
+- **Câu 1 (1đ — CSDL):** Tạo đúng tên DB, kiểu dữ liệu, khóa chính/ngoại trong SSMS/VS và thêm dữ liệu mẫu giống hình minh họa để dễ đối chiếu kết quả.
+- **Câu 2 (3,5đ — Form 1):** Kéo đúng số nút theo đề (vd chỉ gồm `&Thêm`, `&Xóa`, `Thống &kê`, `T&hoát`, nhớ gán phím tắt `&` đúng chữ cái đề yêu cầu như `Alt+T` -> `&Thêm`, `Alt+K` -> `Thống &kê`, `Alt+H` -> `T&hoát`, `Alt+N` -> `Đó&ng`). Code `Form1` theo đúng Bước 3.
+- **Câu 3 (2đ — Viết phương thức C# tính cột dẫn xuất, KHÔNG lưu trong CSDL):**
+  1. Câu `DuLieu.SqlGoc` chỉ `SELECT` các cột từ bảng CSDL (không tính sẵn cột này trong SQL; vẫn để các cột ẩn `GioiTinh`, `MaPB`... ở cuối).
+  2. Ghi thêm tên cột mới (vd `"Lương"`, `"Học bổng"`) vào cuối mảng `DuLieu.TieuDeCot`.
+  3. Viết phương thức C# `public static decimal Tinh...(..)` ngay trong Form 1, rồi gọi `DuLieu.ThemCot(...)` ở cả `NapDanhSach()` (Form 1) lẫn `TimKiem()` (Form 2):
+  ```csharp
+  // Ví dụ Câu 3 đề Nhân sự: Lương = Hệ số * 2.340.000 + Phụ cấp (1tr / 700k / 500k)
+  public static decimal TinhLuong(double heSo)
+  {
+      decimal phuCap = heSo >= 4.0 ? 1000000m : (heSo >= 3.0 ? 700000m : 500000m);
+      return Math.Round((decimal)heSo * 2340000m + phuCap, 0);
+  }
+
+  // Dùng chung ở cả NapDanhSach() (Form 1) và TimKiem() (Form 2) trước DuLieu.DoLuoi(...)
+  DuLieu.ThemCot(dt, "Luong", typeof(decimal), r => TinhLuong(Convert.ToDouble(r["HeSoLuong"])));
+  DuLieu.DoLuoi(dgv, dt); // Tự chèn trước cột ẩn, tự format hàng nghìn N0 và căn phải!
+  ```
+- **Câu 4 (1,5đ — Form 2):** Đổ `DuLieu.DoCombo(cboLoc, ..., coTatCa: true)`, `TimKiem` nhớ gọi lại `DuLieu.ThemCot(...)` trước `DoLuoi` và `DuLieu.Tinh(_dt, "SUM", "Luong")`; nếu `0` dòng thông báo `"Không tìm thấy dữ liệu!"`.
+- **Câu 5 (2đ — Báo cáo):** Nếu đề in bảng phẳng (không cần dòng chia nhóm xám bên trong) và muốn hiện tên cột cụ thể (vd 7 cột dữ liệu + `STT` = 8 cột: `Mã NV, Họ tên, Giới tính, Ngày sinh, Hệ số lương, Ngày vào làm, Lương`), truyền `cotNhom: null` và liệt kê mảng tiêu đề/tên cột vào `frmBaoCao.MoMau(...)`:
+  ```csharp
+  frmBaoCao.MoMau("CÔNG TY TNHH AN PHÁT", "BẢNG LƯƠNG NHÂN VIÊN",
+      $"Phòng ban: {cboPhongBan.Text}", _dt, "", null,
+      new[] { "Mã NV", "Họ tên", "Giới tính", "Ngày sinh", "Hệ số lương", "Ngày vào làm", "Lương" },
+      new[] { "MaNV", "HoTen", "GioiTinhHT", "NgaySinh", "HeSoLuong", "NgayVaoLam", "Luong" },
+      this, "Luong");
+  ```
+
+### 2. Gặp đề khác? Chỉ thay 4 chỗ theo bảng sau
+| Bài toán | Khóa chính + Regex | Công thức (trong `DuLieu.SqlGoc` hoặc `DuLieu.ThemCot`) | Lưu ý riêng (`HopLe` / `MoMau`) |
 | :--- | :--- | :--- | :--- |
-| **Tiền điện / Nước** | `MaHD` (`^HD\d{3}$`) | `CASE` bậc thang `* heSo` theo `(ChiSoMoi - ChiSoCu)` | `SoNguyen` chỉ số `>= 0` + `BaoLoi(moi <= cu, ...)` |
+| **Tiền điện / Nước** | `MaHD` (`^HD\d{3}$`) | `CASE` bậc thang / hàm C# theo `(ChiSoMoi - ChiSoCu)` | `SoNguyen` chỉ số `>= 0` + `BaoLoi(moi <= cu, ...)` |
 | **Phòng trọ / KS** | `MaPT` (`^PT\d{3}$`) | `DATEDIFF(DAY, NgayNhan, ISNULL(NgayTra, GETDATE())) * DonGia` | `dtpNgayTra` bật `ShowCheckBox = True` (`DatNgay`/`LayNgay`) |
 | **Bãi giữ xe** | `MaVe` (`^VX\d{4}$`) | `CEILING(DATEDIFF(MINUTE, Vao, Ra)/60.0) * DonGia` | Check trùng `BienSo`, có thể nhóm theo `TenLoaiXe` |
 | **Tín dụng** | `MaHD` (`^TD\d{3}$`) | `SoTienVay * (1 + Lai/100.0 * KyHan/12.0)` | Check trùng `CCCD` (`cotLoaiTru: "MaHD"`), cộng tổng `SoTienVay`, `TongPhaiTra` |
 | **Phòng khám** | `MaPK` (`^PK\d{3}$`) | `TienKham + TienThuoc` (hoặc giảm BHYT 80%) | SĐT `^0\d{9}$`, cộng tổng `TienKham`, `TongChiPhi` |
 
-### 2. Checklist tự bấm test (`F5`) trước khi nộp bài
-1. Mở Form 1: bảng hiện đủ, không lộ cột khóa ngoại ẩn ở cuối, `txtMa` đang mở sẵn để thêm mới.
+### 3. Checklist tự bấm test (`F5`) trước khi nộp bài
+1. Mở Form 1: bảng hiện đủ (gồm cả cột tính bằng C# định dạng `N0` căn phải), không lộ cột khóa ngoại ẩn ở cuối, `txtMa` đang mở sẵn để thêm mới.
 2. Mới mở Form mà bấm ngay **Sửa / Xóa** -> phải cảnh báo *"Vui lòng chọn một dòng..."*, không crash.
 3. Nhập sai định dạng mã, bỏ trống ô/ComboBox, hoặc nhập trùng mã lúc **Thêm** -> cảnh báo đúng ô và Focus lại.
 4. Thêm mới thành công -> SQL lưu đúng, lưới cập nhật và Form tự xóa trắng chuẩn bị dòng tiếp.
@@ -273,7 +303,7 @@ namespace TenProject
 9. Bấm **Xuất báo cáo** -> mở `frmBaoCao` bình thường, tổng cộng trong báo cáo khớp đúng với Label ngoài Form 2.
 10. Bấm **Xuất PDF / Xuất Excel / Xuất Word** -> lưu file ra Desktop và mở kiểm tra hiển thị tốt.
 
-### 3. Tra cứu nhanh toàn bộ hàm trong `Helpers`
-- **`DuLieu`**: `KetNoi(tenDB, mayChu)`, `LayBang(sql, ts...)`, `ThucThi(sql, ts...)`, `ThamSo(ten, giaTri)`, `Tinh(bang, "SUM/COUNT/MAX", cot, dk)`, `DoCombo(cbo, sql, coTatCa)`, `DoCombo(cbo, muc1, muc2...)`, `DoLuoi(dgv, bang, tieuDe...)`, `DongChon(dgv)`, `ChonRadio(giaTri, rdo1, rdo2, giaTri1)`, `DatNgay(dtp, giaTri)`, `LayNgay(dtp)`, `XoaTrang(vungNhap, dgv, txtMa, macDinhBat...)`.
+### 4. Tra cứu nhanh toàn bộ hàm trong `Helpers`
+- **`DuLieu`**: `KetNoi(tenDB, mayChu)`, `LayBang(sql, ts...)`, `ThucThi(sql, ts...)`, `ThamSo(ten, giaTri)`, `ThemCot(bang, tenCot, kieu, tinhGiaTri, viTri)`, `Tinh(bang, "SUM/COUNT/MAX", cot, dk)`, `DoCombo(cbo, sql, coTatCa)`, `DoCombo(cbo, muc1, muc2...)`, `DoLuoi(dgv, bang, tieuDe...)`, `DongChon(dgv)`, `ChonRadio(giaTri, rdo1, rdo2, giaTri1)`, `DatNgay(dtp, giaTri)`, `LayNgay(dtp)`, `XoaTrang(vungNhap, dgv, txtMa, macDinhBat...)`.
 - **`KiemTra`** *(trả `true` nếu lỗi)*: `Rong(ctrl, ten)`, `TheoMau(txt, regex, tb)`, `TrungMa(txt, bang, cot, ten, cotLoaiTru, giaTriTru)`, `KhoangSo(txt, ten, min, max, tb, out double)`, `SoNguyen(txt, ten, min, max, tb, out int)`, `DuTuoi(dtpSinh, dtpMoc, tuoi, tb)`, `BaoLoi(sai, tb, ctrl)`, `ChuaChon(txtMa, thaoTac)`, `Hoi(cauHoi)`.
 - **`frmBaoCao`**: `MoMau(...)`, `Mo(tepRdlc, tenDS, duLieu, dkLoc/thamSo, chu)`, `XuatTep(dinhDang, boLoc, tenGoiY)`.

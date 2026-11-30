@@ -46,6 +46,21 @@ namespace Helpers
             return kq == DBNull.Value ? 0m : Convert.ToDecimal(kq);
         }
 
+        public static void ThemCot(DataTable bang, string tenCot, Type kieu, Func<DataRow, object> tinhGiaTri, int viTri = -1)
+        {
+            if (bang == null) return;
+            if (!bang.Columns.Contains(tenCot))
+                bang.Columns.Add(tenCot, kieu);
+
+            int idx = viTri >= 0 ? viTri
+                : (TieuDeCot.Length > 0 && bang.Columns.Count >= TieuDeCot.Length ? TieuDeCot.Length - 1 : -1);
+            if (idx >= 0 && idx < bang.Columns.Count)
+                bang.Columns[tenCot].SetOrdinal(idx);
+
+            foreach (DataRow dong in bang.Rows)
+                dong[tenCot] = tinhGiaTri(dong) ?? DBNull.Value;
+        }
+
         public static void DoCombo(ComboBox cbo, string sql, bool coTatCa = false)
         {
             DataTable bang = LayBang(sql);
